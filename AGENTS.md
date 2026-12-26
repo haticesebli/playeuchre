@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Game rules and computer players live in `src/lib/euchre.ts` as pure functions that take the random source as an argument; components only render state and dispatch actions. Why: keeps the rules testable (`src/test/euchre.test.ts`) and free of server-render mismatches.
+- Colors, fonts and shadows come from the tokens in `src/styles.css`; no hard-coded color classes in components. Why: one place controls the card-room look.
