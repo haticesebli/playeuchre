@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Crown, RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { PlayingCard } from "@/components/PlayingCard";
+import { loadGame, saveGame } from "@/lib/saved-game";
 import { cn } from "@/lib/utils";
 import {
   type Action,
@@ -237,6 +238,15 @@ function Scoreboard({ state }: { state: GameState }) {
 export function EuchreTable() {
   const [state, setState] = useState<GameState | null>(null);
   const [alone, setAlone] = useState(false);
+
+  // Pick up a saved game after mounting (the server cannot know about it), then save every change.
+  useLayoutEffect(() => {
+    const saved = loadGame();
+    if (saved) setState(saved);
+  }, []);
+  useEffect(() => {
+    if (state) saveGame(state);
+  }, [state]);
 
   // Computer players act after a short pause; finished tricks clear by themselves.
   useEffect(() => {
