@@ -84,12 +84,21 @@ function Seat({ state, player, className }: { state: GameState; player: number; 
     state.turn === player && ["bid1", "bid2", "discard", "play"].includes(state.phase);
   const say = state.says[player];
   const count = handOf(state, player).length;
+  // Nora's seat lies flat along the top edge so the table stays short enough for one screen.
+  const flat = player === 2;
   return (
-    <div className={cn("flex flex-col items-center gap-1.5 text-center", out && "opacity-50", className)}>
+    <div
+      className={cn(
+        "relative flex items-center text-center",
+        flat ? "justify-center gap-3" : "flex-col gap-1.5",
+        out && "opacity-50",
+        className,
+      )}
+    >
       <div className="relative">
         <div
           className={cn(
-            "grid size-12 place-items-center rounded-full bg-background/60 font-display text-xl font-bold ring-2 ring-border transition-shadow sm:size-14",
+            "grid size-11 place-items-center rounded-full bg-background/60 font-display text-xl font-bold ring-2 ring-border transition-shadow roomy:size-14",
             active && "ring-4 ring-primary",
           )}
         >
@@ -125,7 +134,7 @@ function Seat({ state, player, className }: { state: GameState; player: number; 
           ))}
         </div>
       )}
-      <div className="h-7">
+      <div className={cn(flat ? "absolute top-full z-10 mt-1 whitespace-nowrap" : "h-7")}>
         {say && (
           <span className="inline-block animate-in rounded-full bg-paper px-3 py-1 text-xs font-semibold text-ink shadow-card duration-200 zoom-in-90 fade-in">
             {say}
@@ -146,7 +155,7 @@ const TRICK_SLOT = [
 function Center({ state }: { state: GameState }) {
   const bidding = state.phase === "bid1" || state.phase === "bid2";
   return (
-    <div className="relative mx-auto h-60 w-full max-w-xs">
+    <div className="relative mx-auto h-44 w-full max-w-xs sm:h-48 roomy:h-60">
       {bidding && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
           <div className="flex items-center gap-3">
@@ -192,34 +201,34 @@ function Pips({ won }: { won: number }) {
 
 function Scoreboard({ state }: { state: GameState }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 sm:px-6">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-border bg-card px-4 py-1.5 sm:px-6 roomy:py-3">
       {([0, 1] as const).map((team) => (
         <div key={team} className={cn("min-w-0", team === 1 ? "order-3 text-right" : "order-1")}>
           <p className="truncate text-xs font-semibold tracking-wide text-muted-foreground uppercase">
             {TEAM_NAMES[team]}
           </p>
           <div className={cn("flex items-center gap-3", team === 1 && "flex-row-reverse")}>
-            <span className="font-display text-4xl leading-none font-black" data-testid={`score-${team}`}>
+            <span className="font-display text-3xl leading-none font-black roomy:text-4xl" data-testid={`score-${team}`}>
               {state.score[team]}
             </span>
             <Pips won={state.tricks[team]} />
           </div>
         </div>
       ))}
-      <div className="order-2 flex flex-col items-center gap-0.5">
+      <div className="order-2 flex items-center gap-2 roomy:flex-col roomy:gap-0.5">
         <span className="text-[0.65rem] font-semibold tracking-widest text-muted-foreground uppercase">
           Trump
         </span>
         <span
           className={cn(
-            "grid size-12 place-items-center rounded-xl bg-paper font-display text-3xl shadow-card",
+            "grid size-10 place-items-center rounded-xl bg-paper font-display text-2xl shadow-card roomy:size-12 roomy:text-3xl",
             state.trump ? (isRed(state.trump) ? "text-suit-red" : "text-ink") : "text-ink/30",
           )}
           aria-label={state.trump ? `Trump is ${SUIT_NAME[state.trump]}` : "No trump yet"}
         >
           {state.trump ? SUIT_SYMBOL[state.trump] : "?"}
         </span>
-        <span className="text-[0.65rem] text-muted-foreground">First to {WIN_SCORE}</span>
+        <span className="hidden text-[0.65rem] text-muted-foreground roomy:block">First to {WIN_SCORE}</span>
       </div>
     </div>
   );
@@ -284,10 +293,10 @@ export function EuchreTable() {
   const meOut = sittingOut(state) === 0;
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4">
+    <div className="mx-auto flex max-w-3xl flex-col gap-2 roomy:gap-4">
       <Scoreboard state={state} />
 
-      <div className="felt-table relative rounded-[2.5rem] border-8 border-wood px-3 pt-5 pb-6 shadow-table sm:px-8">
+      <div className="felt-table relative rounded-[2.5rem] border-[6px] border-wood px-2 pt-3 pb-2 shadow-table sm:border-8 sm:px-8 roomy:pt-5 roomy:pb-6">
         <Seat state={state} player={2} />
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
           <Seat state={state} player={1} className="w-16 sm:w-24" />
@@ -295,13 +304,16 @@ export function EuchreTable() {
           <Seat state={state} player={3} className="w-16 sm:w-24" />
         </div>
 
-        <div className="mt-2 flex min-h-24 flex-col items-center justify-center gap-3 text-center">
+        <div className="flex min-h-34 flex-col items-center justify-center gap-2 text-center roomy:mt-2 roomy:gap-3">
           {state.notice && <p className="text-sm text-primary">{state.notice}</p>}
-          <p className="font-display text-lg font-semibold sm:text-xl" role="status">
+          <p
+            className="font-display text-base leading-tight font-semibold sm:text-xl"
+            role="status"
+          >
             {meOut && !ended ? "Nora is going alone — you sit this hand out." : statusText(state)}
           </p>
           {myTurn && (state.phase === "bid1" || state.phase === "bid2") && (
-            <div className="flex flex-col items-center gap-3">
+            <div className="flex flex-col items-center gap-2 roomy:gap-3">
               <div className="flex flex-wrap items-center justify-center gap-2">
                 {state.phase === "bid1" ? (
                   <Button size="lg" onClick={() => act({ type: "order", alone })}>
@@ -309,9 +321,14 @@ export function EuchreTable() {
                   </Button>
                 ) : (
                   SUITS.filter((suit) => suit !== state.upcard.suit).map((suit) => (
-                    <Button key={suit} size="lg" onClick={() => act({ type: "call", suit, alone })}>
+                    <Button
+                      key={suit}
+                      size="lg"
+                      className="px-4 sm:px-6"
+                      onClick={() => act({ type: "call", suit, alone })}
+                    >
                       <span className="text-xl leading-none">{SUIT_SYMBOL[suit]}</span>
-                      {SUIT_NAME[suit]}
+                      <span className="sr-only sm:not-sr-only">{SUIT_NAME[suit]}</span>
                     </Button>
                   ))
                 )}
@@ -321,13 +338,16 @@ export function EuchreTable() {
               </div>
               <label className="flex items-center gap-2 text-sm">
                 <Switch checked={alone} onCheckedChange={setAlone} />
-                Go alone (play without Nora for a shot at 4 points)
+                Go alone, without Nora, to try for 4 points
               </label>
             </div>
           )}
         </div>
 
-        <div className="mt-3 flex min-h-[5.5rem] justify-center gap-1.5 sm:min-h-32 sm:gap-2" aria-label="Your hand">
+        <div
+          className="mt-1 flex min-h-[5.5rem] justify-center gap-1 sm:gap-2 roomy:mt-3 roomy:min-h-32"
+          aria-label="Your hand"
+        >
           {hand.map((card) => {
             const playable = legal.has(cardId(card));
             return (
@@ -335,6 +355,8 @@ export function EuchreTable() {
                 key={cardId(card)}
                 card={card}
                 size="lg"
+                // Six cards after picking up the turned-up card: narrow them to fit a phone.
+                className="min-w-0 shrink"
                 disabled={!playable}
                 dimmed={myTurn && (state.phase === "play" || state.phase === "discard") && !playable}
                 onClick={() =>
@@ -344,7 +366,7 @@ export function EuchreTable() {
             );
           })}
         </div>
-        <p className="mt-2 text-center text-xs text-foreground/70">
+        <p className="mt-1 text-center text-xs roomy:mt-2 text-foreground/70">
           Your hand{state.dealer === 0 ? " · you dealt" : ""}
         </p>
 

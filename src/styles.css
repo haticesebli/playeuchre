@@ -9,6 +9,8 @@
 @source "../src";
 @import "tw-animate-css";
 
+/* Roomy card table: only when the window is both wide and tall enough to show it all. */
+@custom-variant roomy (@media (min-width: 40rem) and (min-height: 60rem));
 @custom-variant dark (&:is(.dark *));
 
 /*

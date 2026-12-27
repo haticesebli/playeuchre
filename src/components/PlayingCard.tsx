@@ -4,7 +4,7 @@ import { type Card, SUIT_SYMBOL, cardName, isRed, rankLabel } from "@/lib/euchre
 const SIZES = {
   sm: "h-12 w-8 rounded-md text-[0.6rem]",
   md: "h-24 w-16 rounded-lg text-sm",
-  lg: "h-[5.5rem] w-[3.75rem] rounded-lg text-sm sm:h-32 sm:w-[5.5rem] sm:rounded-xl sm:text-lg",
+  lg: "h-[5.5rem] w-[3.75rem] rounded-lg text-sm roomy:h-32 roomy:w-[5.5rem] roomy:rounded-xl roomy:text-lg",
 } as const;
 
 interface Props {

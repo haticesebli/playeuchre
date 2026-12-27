@@ -18,7 +18,7 @@ export const Route = createFileRoute("/play")({
 
 function PlayPage() {
   return (
-    <div className="px-3 py-6 sm:px-6 sm:py-10">
+    <div className="px-2 py-2 sm:px-6 sm:py-3 roomy:py-8">
       <EuchreTable />
     </div>
   );
