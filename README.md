@@ -9,3 +9,4 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+https://haticesebli.github.io/playeuchre/
